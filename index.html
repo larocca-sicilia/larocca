@@ -397,61 +397,101 @@ h2 {
 
 /* ---------------- Liefertermine ---------------- */
 
-/* Bewusst eine Liste und keine Kartenreihe: die Zahl der Lieferungen
-   aendert sich von Saison zu Saison, und bei fuenf Karten bleibt in einer
-   Viererreihe immer eine allein uebrig. Als Liste sieht es mit vier,
-   fuenf oder sechs Terminen gleich aufgeraeumt aus, und alle Datums-
-   angaben beginnen exakt untereinander.
-   Ein vorbeigegangener Termin bleibt stehen und wird blass – so sieht
-   man, dass die Saison laeuft, und nicht nur, was noch kommt. */
+/* Eine Zeitleiste statt einer Kachelreihe. Zwei Gruende: die Zahl der
+   Lieferungen aendert sich jede Saison, und bei fuenf Kacheln bleibt in
+   einer Viererreihe immer eine allein stehen. Ausserdem ist eine
+   Lieferung nach der anderen genau das, was hier gezeigt wird.
+   Vergangene Termine bleiben stehen und werden blass. So sieht man,
+   dass die Saison laeuft, und nicht nur, was noch kommt. */
 .termine {
   list-style: none;
   padding: 0;
   margin: 0;
-  max-width: 620px;
-  background: #FFFFFF;
-  border: 1px solid var(--linie);
-  border-radius: 12px;
-  overflow: hidden;
+  max-width: 560px;
 }
 .termine li {
-  display: flex;
-  align-items: baseline;
-  gap: 13px;
-  padding: 16px 21px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.35;
-  border-top: 1px solid var(--linie);
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  column-gap: 17px;
+  padding-block: 14px;
+  align-items: start;
 }
-.termine li:first-child { border-top: none; }
+/* Die Linie vom eigenen Punkt bis zum Punkt der naechsten Zeile.
+   Sie haengt an jeder Zeile einzeln, dadurch stimmt sie auch dann,
+   wenn eine Zeile wegen einer Notiz hoeher ist als die anderen. */
+.termine li::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 40px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--linie);
+}
+.termine li:last-child::before { content: none; }
 
-/* Fester Platz links, auch wenn kein Haken drin steht: dadurch beginnen
-   alle Datumsangaben an derselben Stelle, egal ob vorbei oder nicht. */
-.termin-haken {
-  flex: 0 0 auto;
-  width: 16px;
-  color: #141414;
+.termin-punkt {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--linie);
+  background: var(--grund);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
   font-weight: 700;
+  color: #141414;
 }
-/* Diese Huelle setzt das Skript selbst um den Text – nur so landet eine
+/* Diese Huelle setzt das Skript selbst um den Text. Nur so landet eine
    Notiz zuverlaessig unter dem Datum und nicht daneben. */
-.termin-text { min-width: 0; }
+.termin-text {
+  min-width: 0;
+  padding-top: 2px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
 .termine .notiz {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 15.5px;
   font-weight: 400;
   color: var(--gedaempft);
 }
-.termine li.vorbei {
-  background: var(--flaeche);
-  color: var(--gedaempft);
+
+.termine li.vorbei .termin-punkt { background: var(--flaeche); }
+.termine li.vorbei .termin-text  { color: var(--gedaempft); font-weight: 600; }
+.termine li.vorbei .notiz        { color: #8A7765; }
+
+/* Die naechste Lieferung ist die Zahl, nach der die Leute suchen.
+   Deshalb bekommt sie einen vollen Punkt und ein Schild. */
+.termine li.naechste .termin-punkt {
+  border-color: var(--rahmen);
+  background: var(--rahmen);
+  box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.18);
 }
-.termine li.vorbei .notiz { color: #8A7765; }
+.termin-marke {
+  display: inline-block;
+  margin-left: 11px;
+  font-family: var(--daten);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--akzent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  vertical-align: 3px;
+}
 
 .termine-legende {
-  margin-top: 16px;
+  margin-top: 14px;
   font-size: 15.5px;
   color: var(--gedaempft);
 }
@@ -878,7 +918,7 @@ footer a:hover { color: var(--akzent); }
     <div class="kopfzeile">
       <span class="marke" id="ablauf">Ablauf</span>
       <h2>Erst bestellt, dann geerntet</h2>
-      <p>Wir haben kein Lager und keinen Laden. Was ihr bestellt, wird kurz vor der Fahrt geerntet – deshalb gibt es nur Vorbestellung.</p>
+      <p>Wir haben kein Lager und keinen Laden. Was ihr bestellt, wird kurz vor der Fahrt geerntet. Deshalb gibt es nur Vorbestellung.</p>
     </div>
     <ol class="schritte">
       <li class="schritt">
@@ -908,7 +948,7 @@ footer a:hover { color: var(--akzent); }
 <!-- =======================================================================
      LIEFERTERMINE
 
-     Hier trägst du die Termine der Saison ein – eine Zeile je Lieferung:
+     Hier trägst du die Termine der Saison ein. Eine Zeile je Lieferung:
 
          <li data-datum="2026-12-20">20. Dezember 2026</li>
 
@@ -925,14 +965,14 @@ footer a:hover { color: var(--akzent); }
      und wird blass. Du musst dafür nichts umstellen und nichts löschen.
      Der Liefertag selbst zählt noch nicht als vorbei.
 
-     Neue Saison? Alte Zeilen raus, neue rein – mehr ist es nicht.
+     Neue Saison? Alte Zeilen raus, neue rein. Mehr ist es nicht.
      ======================================================================= -->
 <section>
   <div class="spalte">
     <div class="kopfzeile">
       <span class="marke" id="termine">Termine</span>
       <h2>Wann wir liefern</h2>
-      <p>Die Liefertage dieser Saison. Der genaue Abholtag kommt kurz vorher per Nachricht – wann die Ware wirklich ankommt, entscheidet die Fahrt.</p>
+      <p>Die Liefertage dieser Saison. Den genauen Abholtag sagen wir kurz vorher per Nachricht. Wann die Ware wirklich ankommt, entscheidet die Fahrt.</p>
     </div>
 
     <ul class="termine" id="termine-liste">
@@ -1009,7 +1049,7 @@ footer a:hover { color: var(--akzent); }
       </div>
     </div>
 
-    <p class="kalender-notiz">Ungefähre Zeiten – wann genau geerntet wird, hängt vom Wetter in Sizilien ab. Welche Sorten bei der nächsten Lieferung dabei sind, steht im Bestellformular.</p>
+    <p class="kalender-notiz">Ungefähre Zeiten. Wann genau geerntet wird, hängt vom Wetter in Sizilien ab. Welche Sorten bei der nächsten Lieferung dabei sind, steht im Bestellformular.</p>
   </div>
 </section>
 
@@ -1331,11 +1371,11 @@ footer a:hover { color: var(--akzent); }
       </details>
       <details class="frage">
         <summary>Die Bestätigungsmail ist nicht angekommen. Was nun?</summary>
-        <p>Schau bitte auch im Spam- oder Junk-Ordner nach. Ist sie dort auch nicht, ruf uns kurz an oder schreib uns – dann prüfen wir, ob deine Bestellung angekommen ist.</p>
+        <p>Schau bitte auch im Spam- oder Junk-Ordner nach. Ist sie dort auch nicht, ruf uns kurz an oder schreib uns. Dann prüfen wir, ob deine Bestellung angekommen ist.</p>
       </details>
       <details class="frage">
         <summary>Kann ich meine Bestellung ändern oder stornieren?</summary>
-        <p>Ja, bis zum Bestellschluss – kurz per Anruf, WhatsApp oder E-Mail.</p>
+        <p>Ja, bis zum Bestellschluss. Kurz per Anruf, WhatsApp oder E-Mail.</p>
         <p>Danach ist die Ware bei unserem Lieferanten fest bestellt. Wenn danach noch etwas dazwischenkommt, melde dich bitte trotzdem bei uns.</p>
       </details>
       <h3 class="fragen-gruppe">Abholung</h3>
@@ -1358,7 +1398,7 @@ footer a:hover { color: var(--akzent); }
       <details class="frage">
         <summary>Ich kann am Abholtag nicht. Was jetzt?</summary>
         <p>Sag uns bitte vorher Bescheid, dann finden wir eine Lösung.</p>
-        <p>Du kannst auch jemanden schicken, der für dich abholt – sag uns einfach vorher den Namen.</p>
+        <p>Du kannst auch jemanden schicken, der für dich abholt. Sag uns einfach vorher den Namen.</p>
       </details>
       <h3 class="fragen-gruppe">Bezahlen</h3>
       <details class="frage">
@@ -1367,7 +1407,7 @@ footer a:hover { color: var(--akzent); }
       </details>
       <details class="frage">
         <summary>Bleibt der Preis so, wie im Formular?</summary>
-        <p>Ja. Es gilt der Preis aus dem Bestellformular. Bei Kisten ist das Gewicht ein Circa-Wert, weil Früchte unterschiedlich groß sind – am Preis ändert das nichts.</p>
+        <p>Ja. Es gilt der Preis aus dem Bestellformular. Bei Kisten ist das Gewicht ein Circa-Wert, weil Früchte unterschiedlich groß sind. Am Preis ändert das nichts.</p>
       </details>
       <h3 class="fragen-gruppe">Früchte und Öl</h3>
       <details class="frage">
@@ -1521,37 +1561,53 @@ footer a:hover { color: var(--akzent); }
   var liste = document.getElementById('termine-liste');
   if (!liste) return;
 
-  var jetzt = new Date();
-  var heute = jetzt.getFullYear() * 10000 + (jetzt.getMonth() + 1) * 100 + jetzt.getDate();
+  var jetzt     = new Date();
+  var heute     = jetzt.getFullYear() * 10000 + (jetzt.getMonth() + 1) * 100 + jetzt.getDate();
   var warVorbei = false;
+  var naechste  = null;
 
   Array.prototype.forEach.call(liste.children, function (zeile) {
     /* Erst den vorhandenen Inhalt in eine Huelle packen. Ohne sie waeren
        Datum und Notiz zwei getrennte Kaestchen nebeneinander statt
-       untereinander – und im HTML oben soll trotzdem nur das Datum und
+       untereinander, und im HTML oben soll trotzdem nur das Datum und
        hoechstens eine Notiz stehen muessen. */
     var inhalt = document.createElement('span');
     inhalt.className = 'termin-text';
     while (zeile.firstChild) inhalt.appendChild(zeile.firstChild);
     zeile.appendChild(inhalt);
 
-    /* Der Platzhalter kommt immer rein, auch leer: sonst beginnen die
-       Datumsangaben unterschiedlich weit links. */
-    var haken = document.createElement('span');
-    haken.className = 'termin-haken';
-    haken.setAttribute('aria-hidden', 'true');
-    zeile.insertBefore(haken, inhalt);
+    var punkt = document.createElement('span');
+    punkt.className = 'termin-punkt';
+    punkt.setAttribute('aria-hidden', 'true');
+    zeile.insertBefore(punkt, inhalt);
 
     var teile = (zeile.getAttribute('data-datum') || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!teile) return;
 
     if (Number(teile[1]) * 10000 + Number(teile[2]) * 100 + Number(teile[3]) < heute) {
       zeile.classList.add('vorbei');
-      haken.textContent = '✓';
+      punkt.textContent = '✓';
       zeile.setAttribute('title', 'bereits geliefert');
       warVorbei = true;
+    } else if (!naechste) {
+      naechste = zeile;
     }
   });
+
+  /* Die erste Zeile, die noch kommt, bekommt das Schild. Ist die Saison
+     durch, bleibt es weg statt irgendwo zu kleben. */
+  if (naechste) {
+    var marke = document.createElement('span');
+    marke.className = 'termin-marke';
+    marke.textContent = 'als Nächstes';
+    naechste.classList.add('naechste');
+
+    /* Vor die Notiz, nicht dahinter: die Notiz ist ein eigener Block und
+       wuerde das Schild sonst auf die Zeile darunter schieben. */
+    var huelle = naechste.querySelector('.termin-text');
+    var notiz  = huelle.querySelector('.notiz');
+    if (notiz) huelle.insertBefore(marke, notiz); else huelle.appendChild(marke);
+  }
 
   /* Der Haken allein erklaert sich nicht. Die Zeile darunter aber nur
      zeigen, wenn ueberhaupt ein Termin vorbei ist. */
