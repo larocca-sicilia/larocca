@@ -588,6 +588,27 @@ h2 {
 }
 .sorte p { margin-top: 9px; font-size: 16.5px; color: var(--gedaempft); line-height: 1.55; }
 
+/* Neu im Sortiment. Klein halten: die Karte soll nicht schreien, der
+   Blick soll nur einmal haengen bleiben. */
+.sorte-kopf { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.sorte-neu {
+  font-family: var(--daten);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--akzent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* Fehlt ein Produktbild, soll kein kaputtes Symbol stehen bleiben.
+   Die Karte zeigt dann nur den Text, ruhig statt fehlerhaft. */
+.sorte.ohne-bild img { display: none; }
+.sorte.ohne-bild .sorte-text { padding-top: 17px; }
+
 .sorte-mehr { margin-top: 14px; border-top: 1px solid var(--linie); }
 .sorte-mehr summary {
   list-style: none;
@@ -1044,8 +1065,16 @@ footer a:hover { color: var(--akzent); }
         <div class="kal-spur"><div class="kal-balken" style="--von:1; --bis:8">Okt – Apr</div></div>
       </div>
       <div class="kal-zeile">
+        <div class="kal-name">Granatapfel</div>
+        <div class="kal-spur"><div class="kal-balken tief" style="--von:1; --bis:5">Okt – Jan</div></div>
+      </div>
+      <div class="kal-zeile">
         <div class="kal-name">Natives Olivenöl extra</div>
         <div class="kal-spur"><div class="kal-balken oel" style="--von:1; --bis:4">Ernte Okt – Dez</div></div>
+      </div>
+      <div class="kal-zeile">
+        <div class="kal-name">Orangenhonig</div>
+        <div class="kal-spur"><div class="kal-balken oel" style="--von:1; --bis:9">ganzjährig</div></div>
       </div>
     </div>
 
@@ -1057,7 +1086,7 @@ footer a:hover { color: var(--akzent); }
   <div class="spalte">
     <div class="kopfzeile">
       <span class="marke" id="sortiment">Sortiment</span>
-      <h2>Zehn Sorten</h2>
+      <h2>Zwölf Sorten</h2>
       <p>Preise und Verfügbarkeit stehen im Bestellformular, weil sie sich jede Lieferung ändern können.</p>
     </div>
 
@@ -1242,6 +1271,53 @@ footer a:hover { color: var(--akzent); }
             <dt>Ernte</dt><dd>Überwiegend Oktober bis Dezember.</dd>
             <dt>Lagerung</dt><dd>Kühl, dunkel und gut verschlossen, vor Licht und Wärme schützen.</dd>
             <dt>Haltbarkeit</dt><dd>Etwa 18–24 Monate.</dd>
+            </dl>
+          </details>
+        </div>
+      </article>
+
+      <!-- Granatapfel: seit der Saison 2026/27 im Sortiment.
+           Beschreibung aus der Artikel-Tabelle uebernommen.
+           Das Bild bilder/granatapfel.jpg fehlt noch. -->
+      <article class="sorte">
+        <img src="bilder/granatapfel.jpg" alt="Granatapfel" loading="lazy">
+        <div class="sorte-text">
+          <div class="sorte-kopf"><h3>Granatapfel</h3><span class="sorte-neu">Neu</span></div>
+          <div class="sorte-saison">Okt – Jan</div>
+          <p>Süßsäuerlich und intensiv fruchtig. Die Kerne leuchten rubinrot und sind saftig und knackig.</p>
+          <details class="sorte-mehr">
+            <summary>Mehr erfahren</summary>
+            <dl>
+            <dt>Geschmack</dt><dd>Süßsäuerlich, intensiv fruchtig und aromatisch mit einer angenehm erfrischenden Note.</dd>
+            <dt>Farbe</dt><dd>Die Schale ist je nach Reife kräftig rot bis rötlich orange, die Fruchtkerne leuchten rubinrot bis dunkelrot.</dd>
+            <dt>Kerne</dt><dd>Zahlreiche saftige und knackige Kerne mit aromatischem, süßsäuerlichem Fruchtfleisch.</dd>
+            <dt>Saison</dt><dd>Je nach Sorte von Oktober bis Januar, teilweise auch bis Februar.</dd>
+            <dt>Lagerung</dt><dd>Kühl, trocken und luftig. Ganze Granatäpfel halten so mehrere Wochen.</dd>
+            </dl>
+          </details>
+        </div>
+      </article>
+
+      <!-- Orangenhonig: neu ab der Saison 2026/27.
+           ACHTUNG, noch nicht bestaetigt: Herkunft und Erzeuger fehlen im
+           Text, weil sie nicht gesichert sind. Das Bild
+           bilder/orangenhonig.jpg fehlt ebenfalls noch. -->
+      <article class="sorte">
+        <img src="bilder/orangenhonig.jpg" alt="Orangenhonig im Glas" loading="lazy">
+        <div class="sorte-text">
+          <div class="sorte-kopf"><h3>Orangenhonig</h3><span class="sorte-neu">Neu</span></div>
+          <div class="sorte-saison">Ganzjährig</div>
+          <p>Mild und fruchtig, mit der feinen Note der Orangenblüte. Im Glas mit 500 Gramm.</p>
+          <details class="sorte-mehr">
+            <summary>Mehr erfahren</summary>
+            <dl>
+            <dt>Geschmack</dt><dd>Mild und fruchtig, deutlich weniger herb als dunkle Honigsorten, mit der typischen Note der Orangenblüte.</dd>
+            <dt>Farbe</dt><dd>Hell, goldgelb bis fast cremefarben.</dd>
+            <dt>Glas</dt><dd>500 Gramm.</dd>
+            <dt>Passt zu</dt><dd>Joghurt, Tee, Brot und Käse.</dd>
+            <dt>Lagerung</dt><dd>Kühl, trocken und dunkel, gut verschlossen.</dd>
+            <dt>Gut zu wissen</dt><dd>Honig wird mit der Zeit fest und cremig. Das ist normal und kein Mangel. Im warmen Wasserbad wird er wieder flüssig.</dd>
+            <dt>Probieren</dt><dd>Beim Abholen machen wir ein Glas auf, damit ihr vorher kosten könnt.</dd>
             </dl>
           </details>
         </div>
@@ -1542,6 +1618,24 @@ footer a:hover { color: var(--akzent); }
   } else {
     suchen(1, 0);
   }
+})();
+
+
+/* Fehlt ein Produktbild, bleibt kein kaputtes Symbol stehen. Die Karte
+   zeigt dann nur den Text. Betrifft gerade Granatapfel und Orangenhonig,
+   deren Bilder noch nicht hochgeladen sind. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.sorte img'), function (bild) {
+    function kaputt() {
+      if (bild.parentNode) bild.parentNode.classList.add('ohne-bild');
+    }
+    /* Zwei Wege, und beide werden gebraucht: Bilder weit oben sind schon
+       fertig geladen oder gescheitert, bevor dieses Skript am Seitenende
+       ueberhaupt laeuft, da kommt kein Ereignis mehr. Bilder weiter unten
+       laden erst beim Scrollen, da kommt es spaeter. */
+    bild.addEventListener('error', kaputt);
+    if (bild.complete && bild.naturalWidth === 0) kaputt();
+  });
 })();
 
 
