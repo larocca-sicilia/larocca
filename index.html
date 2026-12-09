@@ -395,6 +395,108 @@ h2 {
 .schritt h3 { margin-top: 7px; font-size: 22px; font-weight: 700; }
 .schritt p { margin-top: 8px; font-size: 17.5px; color: var(--gedaempft); line-height: 1.6; }
 
+/* ---------------- Liefertermine ---------------- */
+
+/* Eine Zeitleiste statt einer Kachelreihe. Zwei Gruende: die Zahl der
+   Lieferungen aendert sich jede Saison, und bei fuenf Kacheln bleibt in
+   einer Viererreihe immer eine allein stehen. Ausserdem ist eine
+   Lieferung nach der anderen genau das, was hier gezeigt wird.
+   Vergangene Termine bleiben stehen und werden blass. So sieht man,
+   dass die Saison laeuft, und nicht nur, was noch kommt. */
+.termine {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 560px;
+}
+.termine li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  column-gap: 17px;
+  padding-block: 14px;
+  align-items: start;
+}
+/* Die Linie vom eigenen Punkt bis zum Punkt der naechsten Zeile.
+   Sie haengt an jeder Zeile einzeln, dadurch stimmt sie auch dann,
+   wenn eine Zeile wegen einer Notiz hoeher ist als die anderen. */
+.termine li::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 40px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--linie);
+}
+.termine li:last-child::before { content: none; }
+
+.termin-punkt {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--linie);
+  background: var(--grund);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+  color: #141414;
+}
+/* Diese Huelle setzt das Skript selbst um den Text. Nur so landet eine
+   Notiz zuverlaessig unter dem Datum und nicht daneben. */
+.termin-text {
+  min-width: 0;
+  padding-top: 2px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.termine .notiz {
+  display: block;
+  margin-top: 4px;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--gedaempft);
+}
+
+.termine li.vorbei .termin-punkt { background: var(--flaeche); }
+.termine li.vorbei .termin-text  { color: var(--gedaempft); font-weight: 600; }
+.termine li.vorbei .notiz        { color: #8A7765; }
+
+/* Die naechste Lieferung ist die Zahl, nach der die Leute suchen.
+   Deshalb bekommt sie einen vollen Punkt und ein Schild. */
+.termine li.naechste .termin-punkt {
+  border-color: var(--rahmen);
+  background: var(--rahmen);
+  box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.18);
+}
+.termin-marke {
+  display: inline-block;
+  margin-left: 11px;
+  font-family: var(--daten);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--akzent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  vertical-align: 3px;
+}
+
+.termine-legende {
+  margin-top: 14px;
+  font-size: 15.5px;
+  color: var(--gedaempft);
+}
+.termine-legende b { color: #141414; }
+
 /* ---------------- Saisonkalender ---------------- */
 
 .kalender { display: grid; gap: 7px; }
@@ -485,6 +587,27 @@ h2 {
   margin-top: 3px;
 }
 .sorte p { margin-top: 9px; font-size: 16.5px; color: var(--gedaempft); line-height: 1.55; }
+
+/* Neu im Sortiment. Klein halten: die Karte soll nicht schreien, der
+   Blick soll nur einmal haengen bleiben. */
+.sorte-kopf { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.sorte-neu {
+  font-family: var(--daten);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--akzent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* Fehlt ein Produktbild, soll kein kaputtes Symbol stehen bleiben.
+   Die Karte zeigt dann nur den Text, ruhig statt fehlerhaft. */
+.sorte.ohne-bild img { display: none; }
+.sorte.ohne-bild .sorte-text { padding-top: 17px; }
 
 .sorte-mehr { margin-top: 14px; border-top: 1px solid var(--linie); }
 .sorte-mehr summary {
@@ -762,6 +885,7 @@ footer a:hover { color: var(--akzent); }
     <span class="leiste-marke"><img src="bilder/logo.png" alt="La Rocca"></span>
     <nav class="leiste-nav">
       <a href="#ablauf">Ablauf</a>
+      <a href="#termine">Termine</a>
       <a href="#saison">Saison</a>
       <a href="#sortiment">Sortiment</a>
       <a href="#abholung">Abholung</a>
@@ -815,7 +939,7 @@ footer a:hover { color: var(--akzent); }
     <div class="kopfzeile">
       <span class="marke" id="ablauf">Ablauf</span>
       <h2>Erst bestellt, dann geerntet</h2>
-      <p>Wir haben kein Lager und keinen Laden. Was ihr bestellt, wird kurz vor der Fahrt geerntet – deshalb gibt es nur Vorbestellung.</p>
+      <p>Wir haben kein Lager und keinen Laden. Was ihr bestellt, wird kurz vor der Fahrt geerntet. Deshalb gibt es nur Vorbestellung.</p>
     </div>
     <ol class="schritte">
       <li class="schritt">
@@ -839,6 +963,54 @@ footer a:hover { color: var(--akzent); }
         <p>Am Abholtag holst du deine Bestellung in Hainburg ab. Bezahlt wird erst dann, direkt vor Ort.</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<!-- =======================================================================
+     LIEFERTERMINE
+
+     Hier trägst du die Termine der Saison ein. Eine Zeile je Lieferung:
+
+         <li data-datum="2026-12-20">20. Dezember 2026</li>
+
+     data-datum  Das Datum zum Rechnen. IMMER im Format JJJJ-MM-TT.
+                 Daran erkennt die Seite, ob der Termin schon vorbei ist.
+     Der Text    Das, was der Kunde liest. Schreib es, wie du magst.
+
+     Eine Notiz dahinter ist freiwillig:
+
+         <li data-datum="2027-01-17">17. Januar 2027
+             <span class="notiz">nach den Ferien</span></li>
+
+     Ein Termin, der vorbei ist, bekommt von allein einen schwarzen Haken
+     und wird blass. Du musst dafür nichts umstellen und nichts löschen.
+     Der Liefertag selbst zählt noch nicht als vorbei.
+
+     Diese Termine stehen auch in der Tabelle unter "Einstellungen" beim
+     Schluessel "Lieferungen", damit das Bestellformular dieselben zeigt.
+     Aenderst du sie hier, aender sie bitte auch dort.
+
+     Neue Saison? Alte Zeilen raus, neue rein. Mehr ist es nicht.
+     ======================================================================= -->
+<section>
+  <div class="spalte">
+    <div class="kopfzeile">
+      <span class="marke" id="termine">Termine</span>
+      <h2>Wann wir liefern</h2>
+      <p>Die Liefertage dieser Saison. Den genauen Abholtag sagen wir kurz vorher per Nachricht. Wann die Ware wirklich ankommt, entscheidet die Fahrt.</p>
+    </div>
+
+    <ul class="termine" id="termine-liste">
+      <li data-datum="2026-11-22">22. November 2026</li>
+      <li data-datum="2026-12-20">20. Dezember 2026</li>
+      <li data-datum="2027-01-17">17. Januar 2027</li>
+      <li data-datum="2027-02-14">14. Februar 2027</li>
+      <li data-datum="2027-03-14">14. März 2027</li>
+    </ul>
+
+    <p class="termine-legende" id="termine-legende" hidden>
+      <b>&#10003;</b> bereits geliefert
+    </p>
   </div>
 </section>
 
@@ -896,12 +1068,20 @@ footer a:hover { color: var(--akzent); }
         <div class="kal-spur"><div class="kal-balken" style="--von:1; --bis:8">Okt – Apr</div></div>
       </div>
       <div class="kal-zeile">
+        <div class="kal-name">Granatapfel</div>
+        <div class="kal-spur"><div class="kal-balken tief" style="--von:1; --bis:5">Okt – Jan</div></div>
+      </div>
+      <div class="kal-zeile">
         <div class="kal-name">Natives Olivenöl extra</div>
         <div class="kal-spur"><div class="kal-balken oel" style="--von:1; --bis:4">Ernte Okt – Dez</div></div>
       </div>
+      <div class="kal-zeile">
+        <div class="kal-name">Orangenbl&uuml;tenhonig</div>
+        <div class="kal-spur"><div class="kal-balken oel" style="--von:1; --bis:9">ganzjährig</div></div>
+      </div>
     </div>
 
-    <p class="kalender-notiz">Ungefähre Zeiten – wann genau geerntet wird, hängt vom Wetter in Sizilien ab. Welche Sorten bei der nächsten Lieferung dabei sind, steht im Bestellformular.</p>
+    <p class="kalender-notiz">Ungefähre Zeiten. Wann genau geerntet wird, hängt vom Wetter in Sizilien ab. Welche Sorten bei der nächsten Lieferung dabei sind, steht im Bestellformular.</p>
   </div>
 </section>
 
@@ -909,7 +1089,7 @@ footer a:hover { color: var(--akzent); }
   <div class="spalte">
     <div class="kopfzeile">
       <span class="marke" id="sortiment">Sortiment</span>
-      <h2>Zehn Sorten</h2>
+      <h2>Zwölf Sorten</h2>
       <p>Preise und Verfügbarkeit stehen im Bestellformular, weil sie sich jede Lieferung ändern können.</p>
     </div>
 
@@ -1098,6 +1278,57 @@ footer a:hover { color: var(--akzent); }
           </details>
         </div>
       </article>
+
+      <!-- Granatapfel: seit der Saison 2026/27 im Sortiment.
+           Beschreibung aus der Artikel-Tabelle uebernommen.
+           Bild: bilder/granatapfel.JPG, grosses JPG. Auf GitHub Pages ist
+           die Schreibweise entscheidend, klein geschrieben laedt es nicht. -->
+      <article class="sorte">
+        <img src="bilder/granatapfel.JPG" alt="Granatapfel" loading="lazy">
+        <div class="sorte-text">
+          <div class="sorte-kopf"><h3>Granatapfel</h3><span class="sorte-neu">Neu</span></div>
+          <div class="sorte-saison">Okt – Jan</div>
+          <p>Süßsäuerlich und intensiv fruchtig. Die Kerne leuchten rubinrot und sind saftig und knackig.</p>
+          <details class="sorte-mehr">
+            <summary>Mehr erfahren</summary>
+            <dl>
+            <dt>Geschmack</dt><dd>Süßsäuerlich, intensiv fruchtig und aromatisch mit einer angenehm erfrischenden Note.</dd>
+            <dt>Farbe</dt><dd>Die Schale ist je nach Reife kräftig rot bis rötlich orange, die Fruchtkerne leuchten rubinrot bis dunkelrot.</dd>
+            <dt>Kerne</dt><dd>Zahlreiche saftige und knackige Kerne mit aromatischem, süßsäuerlichem Fruchtfleisch.</dd>
+            <dt>Saison</dt><dd>Je nach Sorte von Oktober bis Januar, teilweise auch bis Februar.</dd>
+            <dt>Lagerung</dt><dd>Kühl, trocken und luftig. Ganze Granatäpfel halten so mehrere Wochen.</dd>
+            </dl>
+          </details>
+        </div>
+      </article>
+
+      <!-- Orangenbluetenhonig: neu ab der Saison 2026/27.
+           Angaben vom Etikett: Miele di Arancio, 500 g, Solarino in der
+           Provinz Syrakus, Produktionsjahr 2026, mindestens haltbar bis
+           31.07.2028. Der Name des Erzeugers steht bewusst nicht drin,
+           das ist eine Entscheidung fuers Geschaeft, nicht fuer mich. -->
+      <article class="sorte">
+        <img src="bilder/honig.JPG" alt="Glas Orangenhonig" loading="lazy">
+        <div class="sorte-text">
+          <div class="sorte-kopf"><h3>Orangenbl&uuml;tenhonig</h3><span class="sorte-neu">Neu</span></div>
+          <div class="sorte-saison">Ganzjährig</div>
+          <p>Aus Solarino bei Syrakus, von Bienen in den Orangenhainen. Mild, hell und fruchtig, im Glas mit 500 Gramm.</p>
+          <details class="sorte-mehr">
+            <summary>Mehr erfahren</summary>
+            <dl>
+            <dt>Geschmack</dt><dd>Mild und fruchtig, viel zarter als dunkle Honigsorten, mit der feinen Note der Orangenblüte.</dd>
+            <dt>Farbe</dt><dd>Hell und goldgelb, im Glas fast durchscheinend.</dd>
+            <dt>Herkunft</dt><dd>Solarino in der Provinz Syrakus, Sizilien.</dd>
+            <dt>Glas</dt><dd>500 Gramm netto.</dd>
+            <dt>Haltbarkeit</dt><dd>Ungeöffnet etwa zwei Jahre. Das Glas aus der Ernte 2026 mindestens bis Juli 2028.</dd>
+            <dt>Passt zu</dt><dd>Joghurt, Tee, Brot und Käse.</dd>
+            <dt>Lagerung</dt><dd>Kühl, trocken und dunkel, gut verschlossen.</dd>
+            <dt>Gut zu wissen</dt><dd>Honig wird mit der Zeit fest und cremig. Das ist normal und kein Mangel. Im warmen Wasserbad wird er wieder flüssig.</dd>
+            <dt>Probieren</dt><dd>Beim Abholen machen wir ein Glas auf, damit ihr vorher kosten könnt.</dd>
+            </dl>
+          </details>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -1223,11 +1454,11 @@ footer a:hover { color: var(--akzent); }
       </details>
       <details class="frage">
         <summary>Die Bestätigungsmail ist nicht angekommen. Was nun?</summary>
-        <p>Schau bitte auch im Spam- oder Junk-Ordner nach. Ist sie dort auch nicht, ruf uns kurz an oder schreib uns – dann prüfen wir, ob deine Bestellung angekommen ist.</p>
+        <p>Schau bitte auch im Spam- oder Junk-Ordner nach. Ist sie dort auch nicht, ruf uns kurz an oder schreib uns. Dann prüfen wir, ob deine Bestellung angekommen ist.</p>
       </details>
       <details class="frage">
         <summary>Kann ich meine Bestellung ändern oder stornieren?</summary>
-        <p>Ja, bis zum Bestellschluss – kurz per Anruf, WhatsApp oder E-Mail.</p>
+        <p>Ja, bis zum Bestellschluss. Kurz per Anruf, WhatsApp oder E-Mail.</p>
         <p>Danach ist die Ware bei unserem Lieferanten fest bestellt. Wenn danach noch etwas dazwischenkommt, melde dich bitte trotzdem bei uns.</p>
       </details>
       <h3 class="fragen-gruppe">Abholung</h3>
@@ -1250,7 +1481,7 @@ footer a:hover { color: var(--akzent); }
       <details class="frage">
         <summary>Ich kann am Abholtag nicht. Was jetzt?</summary>
         <p>Sag uns bitte vorher Bescheid, dann finden wir eine Lösung.</p>
-        <p>Du kannst auch jemanden schicken, der für dich abholt – sag uns einfach vorher den Namen.</p>
+        <p>Du kannst auch jemanden schicken, der für dich abholt. Sag uns einfach vorher den Namen.</p>
       </details>
       <h3 class="fragen-gruppe">Bezahlen</h3>
       <details class="frage">
@@ -1259,7 +1490,7 @@ footer a:hover { color: var(--akzent); }
       </details>
       <details class="frage">
         <summary>Bleibt der Preis so, wie im Formular?</summary>
-        <p>Ja. Es gilt der Preis aus dem Bestellformular. Bei Kisten ist das Gewicht ein Circa-Wert, weil Früchte unterschiedlich groß sind – am Preis ändert das nichts.</p>
+        <p>Ja. Es gilt der Preis aus dem Bestellformular. Bei Kisten ist das Gewicht ein Circa-Wert, weil Früchte unterschiedlich groß sind. Am Preis ändert das nichts.</p>
       </details>
       <h3 class="fragen-gruppe">Früchte und Öl</h3>
       <details class="frage">
@@ -1393,6 +1624,97 @@ footer a:hover { color: var(--akzent); }
     beobachter.observe(kasten);
   } else {
     suchen(1, 0);
+  }
+})();
+
+
+/* Fehlt ein Produktbild, bleibt kein kaputtes Symbol stehen. Die Karte
+   zeigt dann nur den Text. Betrifft gerade Granatapfel und Orangenhonig,
+   deren Bilder noch nicht hochgeladen sind. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.sorte img'), function (bild) {
+    function kaputt() {
+      if (bild.parentNode) bild.parentNode.classList.add('ohne-bild');
+    }
+    /* Zwei Wege, und beide werden gebraucht: Bilder weit oben sind schon
+       fertig geladen oder gescheitert, bevor dieses Skript am Seitenende
+       ueberhaupt laeuft, da kommt kein Ereignis mehr. Bilder weiter unten
+       laden erst beim Scrollen, da kommt es spaeter. */
+    bild.addEventListener('error', kaputt);
+    if (bild.complete && bild.naturalWidth === 0) kaputt();
+  });
+})();
+
+
+/* ---------------- Liefertermine ----------------
+   Setzt den Haken vor jeden Termin, der vorbei ist. Die Liste selbst
+   steht oben im HTML – hier wird nichts erzeugt, nur markiert.
+
+   Verglichen wird ueber eine Zahl JJJJMMTT statt ueber Datumsobjekte.
+   Dadurch kann weder die Zeitzone des Besuchers noch die Sommerzeit das
+   Ergebnis um einen Tag verschieben. Der Liefertag selbst zaehlt noch
+   nicht als vorbei – wer morgens auf die Seite schaut, soll den heutigen
+   Termin nicht abgehakt sehen.
+
+   Fehlt oder stimmt das data-datum nicht, passiert bewusst gar nichts:
+   lieber kein Haken als ein falscher. */
+(function () {
+  var liste = document.getElementById('termine-liste');
+  if (!liste) return;
+
+  var jetzt     = new Date();
+  var heute     = jetzt.getFullYear() * 10000 + (jetzt.getMonth() + 1) * 100 + jetzt.getDate();
+  var warVorbei = false;
+  var naechste  = null;
+
+  Array.prototype.forEach.call(liste.children, function (zeile) {
+    /* Erst den vorhandenen Inhalt in eine Huelle packen. Ohne sie waeren
+       Datum und Notiz zwei getrennte Kaestchen nebeneinander statt
+       untereinander, und im HTML oben soll trotzdem nur das Datum und
+       hoechstens eine Notiz stehen muessen. */
+    var inhalt = document.createElement('span');
+    inhalt.className = 'termin-text';
+    while (zeile.firstChild) inhalt.appendChild(zeile.firstChild);
+    zeile.appendChild(inhalt);
+
+    var punkt = document.createElement('span');
+    punkt.className = 'termin-punkt';
+    punkt.setAttribute('aria-hidden', 'true');
+    zeile.insertBefore(punkt, inhalt);
+
+    var teile = (zeile.getAttribute('data-datum') || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!teile) return;
+
+    if (Number(teile[1]) * 10000 + Number(teile[2]) * 100 + Number(teile[3]) < heute) {
+      zeile.classList.add('vorbei');
+      punkt.textContent = '✓';
+      zeile.setAttribute('title', 'bereits geliefert');
+      warVorbei = true;
+    } else if (!naechste) {
+      naechste = zeile;
+    }
+  });
+
+  /* Die erste Zeile, die noch kommt, bekommt das Schild. Ist die Saison
+     durch, bleibt es weg statt irgendwo zu kleben. */
+  if (naechste) {
+    var marke = document.createElement('span');
+    marke.className = 'termin-marke';
+    marke.textContent = 'als Nächstes';
+    naechste.classList.add('naechste');
+
+    /* Vor die Notiz, nicht dahinter: die Notiz ist ein eigener Block und
+       wuerde das Schild sonst auf die Zeile darunter schieben. */
+    var huelle = naechste.querySelector('.termin-text');
+    var notiz  = huelle.querySelector('.notiz');
+    if (notiz) huelle.insertBefore(marke, notiz); else huelle.appendChild(marke);
+  }
+
+  /* Der Haken allein erklaert sich nicht. Die Zeile darunter aber nur
+     zeigen, wenn ueberhaupt ein Termin vorbei ist. */
+  if (warVorbei) {
+    var legende = document.getElementById('termine-legende');
+    if (legende) legende.hidden = false;
   }
 })();
 </script>
