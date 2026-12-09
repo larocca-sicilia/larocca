@@ -395,6 +395,68 @@ h2 {
 .schritt h3 { margin-top: 7px; font-size: 22px; font-weight: 700; }
 .schritt p { margin-top: 8px; font-size: 17.5px; color: var(--gedaempft); line-height: 1.6; }
 
+/* ---------------- Liefertermine ---------------- */
+
+/* Bewusst eine Liste und keine Kartenreihe: die Zahl der Lieferungen
+   aendert sich von Saison zu Saison, und bei fuenf Karten bleibt in einer
+   Viererreihe immer eine allein uebrig. Als Liste sieht es mit vier,
+   fuenf oder sechs Terminen gleich aufgeraeumt aus, und alle Datums-
+   angaben beginnen exakt untereinander.
+   Ein vorbeigegangener Termin bleibt stehen und wird blass – so sieht
+   man, dass die Saison laeuft, und nicht nur, was noch kommt. */
+.termine {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 620px;
+  background: #FFFFFF;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.termine li {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  padding: 16px 21px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  border-top: 1px solid var(--linie);
+}
+.termine li:first-child { border-top: none; }
+
+/* Fester Platz links, auch wenn kein Haken drin steht: dadurch beginnen
+   alle Datumsangaben an derselben Stelle, egal ob vorbei oder nicht. */
+.termin-haken {
+  flex: 0 0 auto;
+  width: 16px;
+  color: #141414;
+  font-weight: 700;
+}
+/* Diese Huelle setzt das Skript selbst um den Text – nur so landet eine
+   Notiz zuverlaessig unter dem Datum und nicht daneben. */
+.termin-text { min-width: 0; }
+.termine .notiz {
+  display: block;
+  margin-top: 3px;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--gedaempft);
+}
+.termine li.vorbei {
+  background: var(--flaeche);
+  color: var(--gedaempft);
+}
+.termine li.vorbei .notiz { color: #8A7765; }
+
+.termine-legende {
+  margin-top: 16px;
+  font-size: 15.5px;
+  color: var(--gedaempft);
+}
+.termine-legende b { color: #141414; }
+
 /* ---------------- Saisonkalender ---------------- */
 
 .kalender { display: grid; gap: 7px; }
@@ -762,6 +824,7 @@ footer a:hover { color: var(--akzent); }
     <span class="leiste-marke"><img src="bilder/logo.png" alt="La Rocca"></span>
     <nav class="leiste-nav">
       <a href="#ablauf">Ablauf</a>
+      <a href="#termine">Termine</a>
       <a href="#saison">Saison</a>
       <a href="#sortiment">Sortiment</a>
       <a href="#abholung">Abholung</a>
@@ -839,6 +902,51 @@ footer a:hover { color: var(--akzent); }
         <p>Am Abholtag holst du deine Bestellung in Hainburg ab. Bezahlt wird erst dann, direkt vor Ort.</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<!-- =======================================================================
+     LIEFERTERMINE
+
+     Hier trägst du die Termine der Saison ein – eine Zeile je Lieferung:
+
+         <li data-datum="2026-12-20">20. Dezember 2026</li>
+
+     data-datum  Das Datum zum Rechnen. IMMER im Format JJJJ-MM-TT.
+                 Daran erkennt die Seite, ob der Termin schon vorbei ist.
+     Der Text    Das, was der Kunde liest. Schreib es, wie du magst.
+
+     Eine Notiz dahinter ist freiwillig:
+
+         <li data-datum="2027-01-17">17. Januar 2027
+             <span class="notiz">nach den Ferien</span></li>
+
+     Ein Termin, der vorbei ist, bekommt von allein einen schwarzen Haken
+     und wird blass. Du musst dafür nichts umstellen und nichts löschen.
+     Der Liefertag selbst zählt noch nicht als vorbei.
+
+     Neue Saison? Alte Zeilen raus, neue rein – mehr ist es nicht.
+     ======================================================================= -->
+<section>
+  <div class="spalte">
+    <div class="kopfzeile">
+      <span class="marke" id="termine">Termine</span>
+      <h2>Wann wir liefern</h2>
+      <p>Die Liefertage dieser Saison. Der genaue Abholtag kommt kurz vorher per Nachricht – wann die Ware wirklich ankommt, entscheidet die Fahrt.</p>
+    </div>
+
+    <ul class="termine" id="termine-liste">
+      <li data-datum="2026-11-22">22. November 2026</li>
+      <li data-datum="2026-12-20">20. Dezember 2026
+          <span class="notiz">vor Weihnachten</span></li>
+      <li data-datum="2027-01-17">17. Januar 2027</li>
+      <li data-datum="2027-02-14">14. Februar 2027</li>
+      <li data-datum="2027-03-14">14. März 2027</li>
+    </ul>
+
+    <p class="termine-legende" id="termine-legende" hidden>
+      <b>&#10003;</b> bereits geliefert
+    </p>
   </div>
 </section>
 
@@ -1393,6 +1501,63 @@ footer a:hover { color: var(--akzent); }
     beobachter.observe(kasten);
   } else {
     suchen(1, 0);
+  }
+})();
+
+
+/* ---------------- Liefertermine ----------------
+   Setzt den Haken vor jeden Termin, der vorbei ist. Die Liste selbst
+   steht oben im HTML – hier wird nichts erzeugt, nur markiert.
+
+   Verglichen wird ueber eine Zahl JJJJMMTT statt ueber Datumsobjekte.
+   Dadurch kann weder die Zeitzone des Besuchers noch die Sommerzeit das
+   Ergebnis um einen Tag verschieben. Der Liefertag selbst zaehlt noch
+   nicht als vorbei – wer morgens auf die Seite schaut, soll den heutigen
+   Termin nicht abgehakt sehen.
+
+   Fehlt oder stimmt das data-datum nicht, passiert bewusst gar nichts:
+   lieber kein Haken als ein falscher. */
+(function () {
+  var liste = document.getElementById('termine-liste');
+  if (!liste) return;
+
+  var jetzt = new Date();
+  var heute = jetzt.getFullYear() * 10000 + (jetzt.getMonth() + 1) * 100 + jetzt.getDate();
+  var warVorbei = false;
+
+  Array.prototype.forEach.call(liste.children, function (zeile) {
+    /* Erst den vorhandenen Inhalt in eine Huelle packen. Ohne sie waeren
+       Datum und Notiz zwei getrennte Kaestchen nebeneinander statt
+       untereinander – und im HTML oben soll trotzdem nur das Datum und
+       hoechstens eine Notiz stehen muessen. */
+    var inhalt = document.createElement('span');
+    inhalt.className = 'termin-text';
+    while (zeile.firstChild) inhalt.appendChild(zeile.firstChild);
+    zeile.appendChild(inhalt);
+
+    /* Der Platzhalter kommt immer rein, auch leer: sonst beginnen die
+       Datumsangaben unterschiedlich weit links. */
+    var haken = document.createElement('span');
+    haken.className = 'termin-haken';
+    haken.setAttribute('aria-hidden', 'true');
+    zeile.insertBefore(haken, inhalt);
+
+    var teile = (zeile.getAttribute('data-datum') || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!teile) return;
+
+    if (Number(teile[1]) * 10000 + Number(teile[2]) * 100 + Number(teile[3]) < heute) {
+      zeile.classList.add('vorbei');
+      haken.textContent = '✓';
+      zeile.setAttribute('title', 'bereits geliefert');
+      warVorbei = true;
+    }
+  });
+
+  /* Der Haken allein erklaert sich nicht. Die Zeile darunter aber nur
+     zeigen, wenn ueberhaupt ein Termin vorbei ist. */
+  if (warVorbei) {
+    var legende = document.getElementById('termine-legende');
+    if (legende) legende.hidden = false;
   }
 })();
 </script>
